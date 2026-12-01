@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="description" content="Yvimedia TV — Watch Live Streaming, Gospel Music Videos & Inspirational Talks from Roadbarrier FGC, Kibenge, Kasese District." />
+  <title>Yvimedia TV | Live Broadcast & Subscriber Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: #263147;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #f59e0b;
+      --gold-hover: #fbbf24;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.05rem; line-height: 1.2; }
+    .brand p { font-size: 0.75rem; color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--surface); }
+    .nav-btn.active {
+      background: var(--gold);
+      color: #090d16;
+    }
+
+    /* Layout */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+    section { display: none; animation: fadeIn 0.2s ease; }
+    section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 1.25rem;
+    }
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.15rem;
+    }
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem;
+    }
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.05rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .btn-gold { background: var(--gold); color: #090d16; }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-dark:hover { border-color: var(--gold); }
+    .btn-green { background: var(--green); color: #042f2e; }
+    .btn-red { background: var(--red); color: #fff; }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .field { margin-bottom: 0.9rem; }
+
+    /* Live Player */
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .player-box video, .player-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+    }
+    .live-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 5;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .schedule-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .schedule-item:last-child { border-bottom: 0; }
+    .time-badge { color: var(--gold); font-weight: 700; white-space: nowrap; }
+
+    /* Media Cards */
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      cursor: pointer;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+    }
+    .play-circle {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #090d16;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    .media-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Projector */
+    .projector-stage {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top, #1e3a8a, #050814);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+    .projector-stage h3 {
+      color: var(--gold);
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.8rem;
+    }
+    .projector-stage p {
+      font-size: clamp(1.35rem, 3.6vw, 2.8rem);
+      font-weight: 800;
+      max-width: 850px;
+      white-space: pre-line;
+    }
+    .projector-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      width: 100%;
+      max-width: 840px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.1rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo">YV</div>
+      <div>
+        <h1>Yvimedia TV</h1>
+        <p>Kibenge, Kasese District • Roadbarrier FGC</p>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Main Navigation">
+      <button class="nav-btn active" onclick="showTab('live', this)">Live TV</button>
+      <button class="nav-btn" onclick="showTab('subscribe', this)">Subscribers</button>
+      <button class="nav-btn" onclick="showTab('library', this)">Gospel & Talks</button>
+      <button class="nav-btn" onclick="showTab('studio', this)">Audio & Projector</button>
+      <button class="nav-btn" onclick="showTab('contact', this)">Contact</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 1. LIVE TV & VIDEO BROADCAST -->
+  <section id="tab-live" class="active">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+      <div>
+        <h2 class="section-title">Live Streaming & Video Broadcast</h2>
+        <p class="section-sub" style="margin-bottom:0;">Watch Yvimedia TV live from Roadbarrier FGC in any web browser.</p>
+      </div>
+      <div id="subscriber-badge-top"></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="player-box">
+          <div class="live-pill"><span class="dot"></span> LIVE TV</div>
+          <div id="live-player-container" style="width:100%; height:100%;">
+            <video id="live-video" controls playsinline></video>
+          </div>
+        </div>
+        <p id="live-error" style="color:#fbbf24; font-size:0.85rem; margin-top:0.5rem; display:none;"></p>
+
+        <div class="card" style="margin-top:1rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+          <div>
+            <strong id="live-title-display" style="font-size:1.05rem;">Sunday Service & Gospel Broadcast — Roadbarrier FGC</strong>
+            <p style="font-size:0.85rem; color:var(--muted);">Broadcasting from Kibenge, Kasese District</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-dark" onclick="shareApp()">Share Link</button>
+            <button class="btn btn-gold" onclick="showTab('subscribe')">Become a Subscriber</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Schedule + Stream Switcher -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <h3 style="font-size:1.05rem; margin-bottom:0.6rem;">Today's Broadcast Schedule (EAT)</h3>
+          <div class="schedule-item">
+            <span>Morning Devotion & Prayer</span>
+            <span class="time-badge">06:00 AM</span>
+          </div>
+          <div class="schedule-item">
+            <span>Kasese Gospel Music Videos</span>
+            <span class="time-badge">10:00 AM</span>
+          </div>
+          <div class="schedule-item">
+            <span>Inspirational Talks & Youth Hour</span>
+            <span class="time-badge">04:00 PM</span>
+          </div>
+          <div class="schedule-item">
+            <span>Roadbarrier FGC Evening Service</span>
+            <span class="time-badge">07:00 PM</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1rem; margin-bottom:0.4rem;">Admin Stream Source</h3>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.75rem;">
+            Paste your live <code>.m3u8</code>, <code>.mp4</code>, or YouTube Live link to update the channel player.
+          </p>
+          <div class="field">
+            <input type="url" id="custom-stream-url" placeholder="https://.../stream.m3u8 or YouTube link" />
+          </div>
+          <button class="btn btn-dark" style="width:100%;" onclick="applyCustomStream()">Load Stream</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SUBSCRIBERS PORTAL -->
+  <section id="tab-subscribe">
+    <h2 class="section-title">Yvimedia TV Subscriber Portal</h2>
+    <p class="section-sub">Join our growing viewer community across Kasese, Uganda, and worldwide.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:0.8rem;">Register as a Subscriber</h3>
+        <form id="subscribe-form" onsubmit="registerSubscriber(event)">
+          <div class="field">
+            <label for="sub-name">Full Name</label>
+            <input id="sub-name" type="text" placeholder="e.g. Sarah Biira" required />
+          </div>
+          <div class="field">
+            <label for="sub-phone">Phone / WhatsApp Number</label>
+            <input id="sub-phone" type="tel" placeholder="e.g. 0781 000 000" required />
+          </div>
+          <div class="field">
+            <label for="sub-location">District / Town (Optional)</label>
+            <input id="sub-location" type="text" placeholder="e.g. Kasese, Fort Portal, Kampala" />
+          </div>
+          <div class="field">
+            <label for="sub-plan">Subscription Plan</label>
+            <select id="sub-plan">
+              <option value="Free Viewer Access (Live TV & Gospel)">Free Viewer Access — Live TV & Gospel</option>
+              <option value="Ministry Partner / VIP Subscriber">Ministry Partner / VIP Subscriber</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Activate Subscriber Pass</button>
+        </form>
+      </div>
+
+      <div class="card" id="subscriber-status-card">
+        <h3 style="margin-bottom:0.75rem;">Your Subscriber Pass</h3>
+        <div id="subscriber-pass-content">
+          <p style="color:var(--muted); font-size:0.9rem;">
+            You haven't activated a subscriber pass on this browser yet. Fill in the form to get instant access and link your WhatsApp alerts with Yvimedia TV Admin.
+          </p>
+        </div>
+        <hr style="border:0; border-top:1px solid var(--border); margin:1.1rem 0;" />
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.6rem;">Need help subscribing or partnering?</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <a href="tel:+256781725910" class="btn btn-dark">Call 0781 725 910</a>
+          <a href="tel:+256763266403" class="btn btn-dark">Call 0763 266 403</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. GOSPEL MUSIC VIDEOS & INSPIRATIONAL TALKS -->
+  <section id="tab-library">
+    <h2 class="section-title">Gospel Music Videos & Inspirational Talks</h2>
+    <p class="section-sub">Stream uplifting gospel music and faith messages anytime on any browser.</p>
+
+    <div class="filter-bar">
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button class="btn btn-gold" data-filter="all" onclick="setMediaFilter('all', this)">All Videos</button>
+        <button class="btn btn-dark" data-filter="gospel" onclick="setMediaFilter('gospel', this)">Gospel Music</button>
+        <button class="btn btn-dark" data-filter="talks" onclick="setMediaFilter('talks', this)">Inspirational Talks</button>
+      </div>
+      <input id="media-search" type="search" placeholder="Search video or speaker..." style="max-width:290px;" oninput="renderMedia()" />
+    </div>
+
+    <div id="media-grid" class="cards-3"></div>
+  </section>
+
+  <!-- 4. AUDIO RECORDING & PROJECTING -->
+  <section id="tab-studio">
+    <h2 class="section-title">Audio Recording & Projector Tools</h2>
+    <p class="section-sub">Browser-ready church and broadcast tools for sermons, choirs, and Roadbarrier FGC projections.</p>
+
+    <div class="grid-2">
+      <!-- Audio Studio -->
+      <div class="card">
+        <h3 style="margin-bottom:0.5rem;">Audio Recording</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.9rem;">
+          Record testimonies, choir rehearsals, or voice messages directly in your browser.
+        </p>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; background:#0b101b; padding:0.85rem; border-radius:12px; border:1px solid var(--border);">
+          <span style="font-size:0.85rem; color:var(--muted);">Timer</span>
+          <strong id="rec-timer" style="font-size:1.4rem; color:var(--gold); font-family:monospace;">00:00</strong>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <button id="btn-rec-start" class="btn btn-gold" onclick="startAudioRec()">Start Recording</button>
+          <button id="btn-rec-stop" class="btn btn-red" onclick="stopAudioRec()" disabled style="opacity:0.5;">Stop</button>
+        </div>
+        <p id="rec-error" style="color:#f87171; font-size:0.82rem; margin-bottom:0.5rem;"></p>
+        <div id="audio-list" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+      </div>
+
+      <!-- Projector Mode -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.8rem;">
+          <h3>Projector Display</h3>
+          <button class="btn btn-gold" onclick="launchProjectorFullscreen()">Fullscreen Projector</button>
+        </div>
+
+        <div id="projector-stage" class="projector-stage">
+          <h3 id="proj-heading">Yvimedia TV — Roadbarrier FGC</h3>
+          <p id="proj-body">Welcome to Worship & Fellowship
+Kibenge, Kasese District</p>
+          <div class="projector-controls">
+            <button class="btn btn-dark" onclick="prevSlide()">Prev</button>
+            <button class="btn btn-dark" onclick="nextSlide()">Next</button>
+          </div>
+        </div>
+
+        <form onsubmit="addProjectorSlide(event)" style="margin-top:1rem;">
+          <div class="field">
+            <input id="new-slide-title" type="text" placeholder="Slide Heading (e.g., Psalm 23:1 or Chorus)" />
+          </div>
+          <div class="field">
+            <textarea id="new-slide-body" rows="2" placeholder="Text to display on projector..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-dark">Add Slide to Projector</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONTACT & PRIVACY -->
+  <section id="tab-contact">
+    <h2 class="section-title">Yvimedia TV Station & Admin Contacts</h2>
+    <p class="section-sub">Reach our broadcast and pastoral media team directly.</p>
+
+    <div class="cards-3" style="margin-bottom:1.25rem;">
+      <div class="card">
+        <span class="tag">Location</span>
+        <h3 style="margin:0.4rem 0;">Kibenge, Kasese District</h3>
+        <p style="color:var(--muted); font-size:0.9rem;">Roadbarrier FGC, Uganda</p>
+      </div>
+
+      <div class="card">
+        <span class="tag">Admin Contact 1</span>
+        <h3 style="margin:0.4rem 0;">0781 725 910</h3>
+        <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+          <a href="tel:+256781725910" class="btn btn-gold">Call Now</a>
+          <a href="https://wa.me/256781725910" target="_blank" rel="noreferrer" class="btn btn-green">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="tag">Admin Contact 2</span>
+        <h3 style="margin:0.4rem 0;">0763 266 403</h3>
+        <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+          <a href="tel:+256763266403" class="btn btn-gold">Call Now</a>
+          <a href="https://wa.me/256763266403" target="_blank" rel="noreferrer" class="btn btn-green">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:0.5rem;">Privacy & Viewer Terms</h3>
+      <p style="font-size:0.88rem; color:var(--muted);">
+        Yvimedia TV respects subscriber privacy. Any subscriber details entered on this browser are stored locally on your device and only shared with Yvimedia TV Admin if you choose to send a WhatsApp registration message. Microphone access in Audio Studio is only activated when you press Record and stays on your device.
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- Video Modal -->
+<div id="video-modal" class="modal" onclick="if(event.target===this) closeVideoModal()">
+  <div class="modal-inner">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+      <div>
+        <h3 id="modal-title" style="font-size:1.05rem;"></h3>
+        <p id="modal-artist" style="font-size:0.8rem; color:var(--muted);"></p>
+      </div>
+      <button class="btn btn-dark" onclick="closeVideoModal()">Close</button>
+    </div>
+    <div class="player-box">
+      <video id="modal-video" controls playsinline style="width:100%; height:100%;"></video>
+    </div>
+    <p id="modal-desc" style="font-size:0.86rem; color:var(--muted); margin-top:0.75rem;"></p>
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 <strong>Yvimedia TV</strong> — Kibenge, Kasese District, Roadbarrier FGC • Admin: 0781 725 910 / 0763 266 403
+</footer>
+
+<script>
+  // === STATION CONFIG ===
+  const DEFAULT_STREAM_URL = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  const ADMIN_WHATSAPP = '256781725910';
+
+  const MEDIA_ITEMS = [
+    {
+      id: 'g1',
+      title: 'Kasese Praise & Worship Live Session',
+      artist: 'Roadbarrier FGC Choir',
+      category: 'gospel',
+      thumb: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80',
+      url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      desc: 'Uplifting praise and worship filmed at Roadbarrier FGC, Kibenge, Kasese District.'
+    },
+    {
+      id: 'g2',
+      title: 'Evening Hymns of Hope & Grace',
+      artist: 'Yvimedia Worship Ministry',
+      category: 'gospel',
+      thumb: 'https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=800&q=80',
+      url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      desc: 'Gospel music session celebrating faith, love, and unity.'
+    },
+    {
+      id: 't1',
+      title: 'Walking in Purpose & Faith',
+      artist: 'Pastorate — Roadbarrier FGC',
+      category: 'talks',
+      thumb: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=800&q=80',
+      url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+      desc: 'Inspirational sermon on perseverance, prayer, and community service.'
+    },
+    {
+      id: 't2',
+      title: 'Youth & Family Leadership Talk',
+      artist: 'Yvimedia Inspirational Desk',
+      category: 'talks',
+      thumb: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=800&q=80',
+      url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+      desc: 'Practical encouragement for young believers, families, and media teams.'
+    }
+  ];
+
+  // === NAVIGATION ===
+  function showTab(tabName, btnEl) {
+    document.querySelectorAll('main > section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) {
+      btnEl.classList.add('active');
+    } else {
+      const match = Array.from(document.querySelectorAll('.nav-btn')).find(b =>
+        b.getAttribute('onclick').includes("'" + tabName + "'")
+      );
+      if (match) match.classList.add('active');
+    }
+  }
+
+  // === LIVE TV PLAYER (Supports HLS, MP4 & YouTube across all browsers) ===
+  let hlsInstance = null;
+
+  function toYouTubeEmbed(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes('youtube.com')) {
+        const v = u.searchParams.get('v');
+        if (v) return 'https://www.youtube.com/embed/' + v;
+        if (u.pathname.startsWith('/live/')) return 'https://www.youtube.com/embed/' + u.pathname.split('/live/')[1];
+      }
+      if (u.hostname === 'youtu.be') {
+        return 'https://www.youtube.com/embed/' + u.pathname.slice(1);
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function loadLiveStream(url) {
+    const container = document.getElementById('live-player-container');
+    const errEl = document.getElementById('live-error');
+    errEl.style.display = 'none';
+    if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+
+    const yt = toYouTubeEmbed(url);
+    if (yt) {
+      container.innerHTML = '<iframe src="' + yt + '" allowfullscreen allow="autoplay; encrypted-media"></iframe>';
+      return;
+    }
+
+    container.innerHTML = '<video id="live-video" controls playsinline style="width:100%;height:100%;"></video>';
+    const video = document.getElementById('live-video');
+
+    if (url.includes('.m3u8')) {
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = url;
+      } else if (window.Hls && Hls.isSupported()) {
+        hlsInstance = new Hls();
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(Hls.Events.ERROR, function (_, data) {
+          if (data.fatal) {
+            errEl.textContent = 'Stream is currently offline or blocked on this network. Contact Admin: 0781 725 910.';
+            errEl.style.display = 'block';
+          }
+        });
+      } else {
+        errEl.textContent = 'Your browser does not support HLS live streams. Try Chrome, Safari, or a YouTube Live URL.';
+        errEl.style.display = 'block';
+      }
+    } else {
+      video.src = url;
+    }
+  }
+
+  function applyCustomStream() {
+    const val = document.getElementById('custom-stream-url').value.trim();
+    if (!val) return;
+    localStorage.setItem('yvimedia_live_url', val);
+    loadLiveStream(val);
+  }
+
+  function shareApp() {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Watch Yvimedia TV Live',
+        text: 'Watch Live TV, Gospel Music & Inspirational Talks from Roadbarrier FGC, Kibenge Kasese.',
+        url: window.location.href
+      }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Website link copied! Share it with subscribers.');
+    }
+  }
+
+  // === SUBSCRIBER PORTAL ===
+  function registerSubscriber(e) {
+    e.preventDefault();
+    const sub = {
+      name: document.getElementById('sub-name').value.trim(),
+      phone: document.getElementById('sub-phone').value.trim(),
+      location: document.getElementById('sub-location').value.trim() || 'Uganda',
+      plan: document.getElementById('sub-plan').value,
+      joinedAt: new Date().toLocaleDateString()
+    };
+    localStorage.setItem('yvimedia_subscriber', JSON.stringify(sub));
+    renderSubscriber();
+  }
+
+  function renderSubscriber() {
+    const raw = localStorage.getItem('yvimedia_subscriber');
+    const topBadge = document.getElementById('subscriber-badge-top');
+    const passEl = document.getElementById('subscriber-pass-content');
+    if (!raw) {
+      topBadge.innerHTML = '';
+      return;
+    }
+    const sub = JSON.parse(raw);
+    topBadge.innerHTML = '<span class="status-pill">● Active Subscriber: ' + escapeHtml(sub.name) + '</span>';
+
+    const waMsg = encodeURIComponent(
+      'Hello Yvimedia TV Admin, I have registered as a Subscriber:\n' +
+      'Name: ' + sub.name + '\n' +
+      'Phone: ' + sub.phone + '\n' +
+      'Location: ' + sub.location + '\n' +
+      'Plan: ' + sub.plan
+    );
+
+    passEl.innerHTML =
+      '<div class="status-pill" style="margin-bottom:0.8rem;">● Active Browser Pass</div>' +
+      '<p><strong>Name:</strong> ' + escapeHtml(sub.name) + '</p>' +
+      '<p><strong>Phone:</strong> ' + escapeHtml(sub.phone) + '</p>' +
+      '<p><strong>Plan:</strong> ' + escapeHtml(sub.plan) + '</p>' +
+      '<p style="font-size:0.8rem; color:var(--muted); margin-top:0.35rem;">Activated on ' + sub.joinedAt + '</p>' +
+      '<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.9rem;">' +
+        '<a target="_blank" rel="noreferrer" href="https://wa.me/' + ADMIN_WHATSAPP + '?text=' + waMsg + '" class="btn btn-green">Confirm on WhatsApp</a>' +
+        '<button class="btn btn-dark" onclick="clearSubscriber()">Sign Out</button>' +
+      '</div>';
+  }
+
+  function clearSubscriber() {
+    localStorage.removeItem('yvimedia_subscriber');
+    location.reload();
+  }
+
+  // === GOSPEL & INSPIRATIONAL LIBRARY ===
+  let currentFilter = 'all';
+  function setMediaFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('[data-filter]').forEach(b => {
+      b.className = b === btn ? 'btn btn-gold' : 'btn btn-dark';
+    });
+    renderMedia();
+  }
+
+  function renderMedia() {
+    const q = (document.getElementById('media-search').value || '').toLowerCase();
+    const list = MEDIA_ITEMS.filter(item => {
+      if (currentFilter !== 'all' && item.category !== currentFilter) return false;
+      return item.title.toLowerCase().includes(q) || item.artist.toLowerCase().includes(q);
+    });
+    const grid = document.getElementById('media-grid');
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="card"><p style="color:var(--muted);">No matching videos found.</p></div>';
+      return;
+    }
+    grid.innerHTML = list.map(item => (
+      '<div class="media-card">' +
+        '<div class="thumb-wrap" onclick="openVideoModal(\'' + item.id + '\')">' +
+          '<img src="' + item.thumb + '" alt="' + escapeHtml(item.title) + '" loading="lazy" />' +
+          '<div class="play-circle">&#9658;</div>' +
+        '</div>' +
+        '<div class="media-body">' +
+          '<span class="tag">' + (item.category === 'gospel' ? 'Gospel Music' : 'Inspirational Talk') + '</span>' +
+          '<strong>' + escapeHtml(item.title) + '</strong>' +
+          '<p style="font-size:0.82rem; color:var(--muted);">' + escapeHtml(item.artist) + '</p>' +
+          '<button class="btn btn-dark" style="margin-top:auto;" onclick="openVideoModal(\'' + item.id + '\')">Watch Video</button>' +
+        '</div>' +
+      '</div>'
+    )).join('');
+  }
+
+  function openVideoModal(id) {
+    const item = MEDIA_ITEMS.find(m => m.id === id);
+    if (!item) return;
+    document.getElementById('modal-title').textContent = item.title;
+    document.getElementById('modal-artist').textContent = item.artist;
+    document.getElementById('modal-desc').textContent = item.desc;
+    const vid = document.getElementById('modal-video');
+    vid.src = item.url;
+    document.getElementById('video-modal').classList.add('open');
+    vid.play().catch(function () {});
+  }
+
+  function closeVideoModal() {
+    const vid = document.getElementById('modal-video');
+    vid.pause();
+    vid.removeAttribute('src');
+    document.getElementById('video-modal').classList.remove('open');
+  }
+
+  // === AUDIO RECORDING ===
+  let mediaRecorder = null, audioStream = null, audioChunks = [], recInterval = null, recSecs = 0;
+
+  async function startAudioRec() {
+    const err = document.getElementById('rec-error');
+    err.textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      err.textContent = 'Audio recording is not supported in this browser. Try Chrome, Edge, or Safari.';
+      return;
+    }
+    try {
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(audioStream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        const list = document.getElementById('audio-list');
+        const row = document.createElement('div');
+        row.style.cssText = 'background:#0b101b; padding:0.7rem; border-radius:10px; border:1px solid var(--border);';
+        row.innerHTML =
+          '<audio controls src="' + url + '" style="width:100%; margin-bottom:0.4rem;"></audio>' +
+          '<a href="' + url + '" download="yvimedia-audio-' + Date.now() + '.webm" style="color:var(--gold); font-size:0.82rem; font-weight:700;">Download Audio</a>';
+        list.prepend(row);
+        audioStream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      recSecs = 0;
+      document.getElementById('rec-timer').textContent = '00:00';
+      recInterval = setInterval(() => {
+        recSecs++;
+        const m = String(Math.floor(recSecs / 60)).padStart(2, '0');
+        const s = String(recSecs % 60).padStart(2, '0');
+        document.getElementById('rec-timer').textContent = m + ':' + s;
+      }, 1000);
+      document.getElementById('btn-rec-start').disabled = true;
+      const stopBtn = document.getElementById('btn-rec-stop');
+      stopBtn.disabled = false;
+      stopBtn.style.opacity = '1';
+    } catch (e) {
+      err.textContent = 'Microphone permission denied.';
+    }
+  }
+
+  function stopAudioRec() {
+    clearInterval(recInterval);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    document.getElementById('btn-rec-start').disabled = false;
+    const stopBtn = document.getElementById('btn-rec-stop');
+    stopBtn.disabled = true;
+    stopBtn.style.opacity = '0.5';
+  }
+
+  // === PROJECTOR ===
+  const slides = [
+    { heading: 'Yvimedia TV — Roadbarrier FGC', body: 'Welcome to Worship & Fellowship\nKibenge, Kasese District' },
+    { heading: 'Psalm 23:1', body: 'The LORD is my shepherd; I shall not want.' },
+    { heading: 'Admin & Broadcast Support', body: 'Call or WhatsApp:\n0781 725 910 / 0763 266 403' }
+  ];
+  let slideIdx = 0;
+
+  function renderSlide() {
+    document.getElementById('proj-heading').textContent = slides[slideIdx].heading;
+    document.getElementById('proj-body').textContent = slides[slideIdx].body;
+  }
+  function nextSlide() { slideIdx = (slideIdx + 1) % slides.length; renderSlide(); }
+  function prevSlide() { slideIdx = (slideIdx - 1 + slides.length) % slides.length; renderSlide(); }
+  function addProjectorSlide(e) {
+    e.preventDefault();
+    const heading = document.getElementById('new-slide-title').value.trim() || 'Announcement';
+    const body = document.getElementById('new-slide-body').value.trim();
+    if (!body) return;
+    slides.push({ heading, body });
+    slideIdx = slides.length - 1;
+    renderSlide();
+    e.target.reset();
+  }
+  function launchProjectorFullscreen() {
+    const el = document.getElementById('projector-stage');
+    if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+  }
+
+  // === INIT ===
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedUrl = localStorage.getItem('yvimedia_live_url') || DEFAULT_STREAM_URL;
+    document.getElementById('custom-stream-url').value = savedUrl;
+    loadLiveStream(savedUrl);
+    renderSubscriber();
+    renderMedia();
+  });
+</script>
+</body>
+</html>
